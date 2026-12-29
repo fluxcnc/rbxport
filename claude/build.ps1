@@ -23,11 +23,11 @@ if ((rustc -vV | Select-String '^host:') -match 'gnu') {
 
 npx -y pnpm@10.17.1 install --frozen-lockfile; if ($LASTEXITCODE) { throw 'pnpm install failed' }
 npx -y pnpm@10.17.1 build; if ($LASTEXITCODE) { throw 'Interface build failed' }
-# Tauri links the Visual C++ runtime into the app; the bridge needs to be told.
-$flags = $env:RUSTFLAGS
-if ((rustc -vV | Select-String '^host:') -match 'msvc') { $env:RUSTFLAGS = "$flags -C target-feature=+crt-static".Trim() }
+# Build the Visual C++ runtime in, so computers without it can start both programs.
+if ((rustc -vV | Select-String '^host:') -match 'msvc' -and "$env:RUSTFLAGS" -notmatch 'crt-static') {
+    $env:RUSTFLAGS = "$env:RUSTFLAGS -C target-feature=+crt-static".Trim()
+}
 cargo build --release --locked -p rbx-bridge; if ($LASTEXITCODE) { throw 'Bridge build failed' }
-$env:RUSTFLAGS = $flags
 cargo build --release --locked -p rbxport --features tauri/custom-protocol; if ($LASTEXITCODE) { throw 'App build failed' }
 
 $tools = Join-Path $out 'claude-tools'

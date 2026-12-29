@@ -10,10 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  interface:
+    if: github.repository != 'chrisle/rbxport'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check the interface
+        shell: bash
+        run: |
+          npx -y pnpm@10.17.1 install --frozen-lockfile
+          npx -y pnpm@10.17.1 lint
+          npx -y pnpm@10.17.1 vitest run src/views/claude src/views/browser/RightRail.test.tsx
   windows:
     if: github.repository != 'chrisle/rbxport'
     runs-on: windows-latest
     timeout-minutes: 90
+    env:
+      # The same flags for the build and the tests, so the tests reuse it.
+      RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,15 +40,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: cache
         with:
           path: |
             ~/.cargo/registry
             target
-          key: claude-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          key: claude-static-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - name: Build the app and set up the tools
         shell: powershell
         run: .\claude\build.ps1
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: ${{ steps.cache.outputs.cache-primary-key }}
       - name: Pack the zip
         shell: powershell
         run: .\claude\package.ps1
@@ -50,10 +76,6 @@ jobs:
           name: rbxport-claude
           path: target/package/*.zip
           compression-level: 0
-      - name: Check the interface
-        run: |
-          npx -y pnpm@10.17.1 lint
-          npx -y pnpm@10.17.1 vitest run src/views/claude src/views/browser/RightRail.test.tsx
       - name: Check the MCP server
         run: claude-build\claude-tools\.venv\Scripts\python.exe claude\smoke.py claude-build\claude-tools\server.py
       - name: Test the bridge
