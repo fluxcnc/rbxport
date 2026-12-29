@@ -31,6 +31,25 @@ jobs:
       - name: Build the app and set up the tools
         shell: powershell
         run: .\claude\build.ps1
+      - name: Pack the zip
+        shell: powershell
+        run: .\claude\package.ps1
+      - name: Set up and check the unpacked zip
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $test = Join-Path $env:RUNNER_TEMP 'zip test'
+          Expand-Archive target\package\*.zip $test
+          $app = (Get-ChildItem $test -Directory).FullName
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$app\claude-tools\setup.ps1"
+          if ($LASTEXITCODE) { throw 'Setup failed' }
+          & "$app\claude-tools\.venv\Scripts\python.exe" claude\smoke.py "$app\claude-tools\server.py"
+          if ($LASTEXITCODE) { throw 'Smoke test failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rbxport-claude
+          path: target/package/*.zip
+          compression-level: 0
       - name: Check the interface
         run: |
           npx -y pnpm@10.17.1 lint
