@@ -22,6 +22,8 @@ export interface RightRailProps {
   myTagOpen: boolean;
   onToggleMyTag: () => void;
   infoOpen: boolean;
+  claudeOpen?: boolean;
+  onToggleClaude?: () => void;
   onToggleInfo: () => void;
   subOpen: boolean;
   onToggleSub: () => void;
@@ -32,7 +34,7 @@ export interface RightRailProps {
 
 export function RightRail({
   className, myTagOpen, onToggleMyTag, infoOpen, onToggleInfo, subOpen, onToggleSub,
-  paletteOpen = false, onTogglePalette,
+  paletteOpen = false, onTogglePalette, claudeOpen = false, onToggleClaude,
 }: RightRailProps) {
   const tip = useTooltip();
   return (
@@ -80,6 +82,14 @@ export function RightRail({
         >
           <SubBrowseIcon className={styles.icon} />
         </button>
+        {onToggleClaude ? (
+          <button type="button" className={styles.button} title={tip("Chat with Claude")}
+            aria-label="Claude" aria-pressed={claudeOpen} onClick={onToggleClaude}>
+            <svg className={styles.icon} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <path d="M2.5 3h11v8H7l-3 2.5V11H2.5z" strokeLinejoin="round" />
+            </svg>
+          </button>
+        ) : null}
       </div>
     </div>
   );

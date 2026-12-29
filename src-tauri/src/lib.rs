@@ -8,6 +8,7 @@
 pub mod appimage_wayland;
 pub mod webkit_baseline;
 mod windowfit;
+mod claude_chat;
 mod file_drop;
 mod system_dates;
 mod file_drag;
@@ -584,7 +585,10 @@ pub fn run() {
                 crate::protocol::serve(&state, &request, |response| responder.respond(response));
             });
         })
+        .manage(claude_chat::ClaudeChat::default())
         .invoke_handler(tauri::generate_handler![
+            claude_chat::claude_send,
+            claude_chat::claude_stop,
             browse_settings::rekordbox_browse_settings,
             browse_settings::rekordbox_view_colours,
             browse_settings::set_hot_cue_colour,

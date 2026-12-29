@@ -283,6 +283,19 @@ fn nix_refusal() -> AppError {
     AppError::new(ErrorKind::Internal, "Nix installs this copy of rbxport's updates.")
 }
 
+/// The official feed offers the official app, which has no Claude panel, so
+/// this fork never asks it or installs from it.
+fn fork_refusal() -> AppError {
+    AppError::new(
+        ErrorKind::Internal,
+        "This unofficial build with the Claude panel does not update itself. Get newer versions from github.com/fluxcnc/rbxport.",
+    )
+}
+
+/// Whether this source tree is the fork: a constant, so upstream's updater
+/// code stays as it is and merges cleanly.
+const FORK: bool = true;
+
 /// The refusal for a copy whose updates a package manager or store installs,
 /// if this is one.
 fn managed_refusal() -> Option<AppError> {
@@ -470,6 +483,10 @@ pub async fn check_for_update(
     updates: tauri::State<'_, std::sync::Arc<Updates>>,
     channel: UpdateChannel,
 ) -> AppResult<UpdateCheckDto> {
+    if FORK {
+        *updates.pending.lock() = None;
+        return Err(fork_refusal());
+    }
     updates.set_channel(channel);
     let current_version = app.package_info().version.to_string();
     if store_install() {
@@ -598,6 +615,9 @@ pub async fn download_update(
     app: AppHandle,
     updates: tauri::State<'_, std::sync::Arc<Updates>>,
 ) -> AppResult<UpdateReadyDto> {
+    if FORK {
+        return Err(fork_refusal());
+    }
     if let Some(refusal) = managed_refusal() {
         return Err(refusal);
     }

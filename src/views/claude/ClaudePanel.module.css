@@ -1,0 +1,17 @@
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; background: var(--c-panel); color: var(--c-text); font-family: var(--f-ui); font-size: 13px; }
+.header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.header button { margin-left: auto; }
+.header select { padding: 3px 6px; border: 1px solid var(--c-raised); border-radius: 4px; background: var(--c-field); color: inherit; font: inherit; }
+.messages { overflow-y: auto; padding: 4px 10px 10px; display: flex; flex-direction: column; gap: 8px; user-select: text; }
+.empty { margin: 0; opacity: 0.7; }
+.user, .claude, .error { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.user { align-self: flex-end; max-width: 88%; padding: 6px 9px; border-radius: 6px; background: var(--c-raised); }
+.tool { font-size: 12px; opacity: 0.65; }
+.error { color: var(--c-error); }
+.form { display: grid; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--c-raised); }
+.form textarea { resize: vertical; min-height: 54px; box-sizing: border-box; width: 100%; padding: 6px 8px; border: 1px solid var(--c-raised); border-radius: 4px; background: var(--c-field); color: inherit; font: inherit; }
+.actions { display: flex; align-items: center; gap: 8px; }
+.actions label { display: flex; align-items: center; gap: 5px; }
+.count { margin-left: auto; font-size: 12px; opacity: 0.65; }
+.panel button { padding: 4px 10px; border: 0; border-radius: 4px; background: var(--c-raised); color: inherit; font: inherit; }
+.panel button:disabled { opacity: 0.45; }

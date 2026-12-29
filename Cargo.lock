@@ -4233,6 +4233,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rbx-bridge"
+version = "1.14.1"
+dependencies = [
+ "blake3",
+ "rbl-anlz",
+ "rbl-core",
+ "rbl-db",
+ "rbl-export",
+ "rbl-index",
+ "serde_json",
+ "tempfile",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "rbxport"
 version = "1.14.1"
 dependencies = [

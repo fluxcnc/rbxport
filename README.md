@@ -6,6 +6,8 @@
 
 # rbxport
 
+> **This is an unofficial fork that adds a Claude chat panel.** It uses your own Claude Code install and sign-in to search, tag, cue and organize your library. Windows only. Start with [Claude in rbxport](claude/README.md). For the official app, see [chrisle/rbxport](https://github.com/chrisle/rbxport); please report problems with the panel here, not there.
+
 rbxport is a music library management app inspired by rekordbox. It keeps its
 feature set deliberately small, aiming for a faster, simpler user experience.
 

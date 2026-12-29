@@ -9256,3 +9256,5 @@ mod guard_scan_tests {
         assert_eq!(scans.get(), 0, "test mode refuses without scanning");
     }
 }
+
+include!("loop_writer.rs");

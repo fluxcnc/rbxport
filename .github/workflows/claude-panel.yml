@@ -1,0 +1,43 @@
+name: Claude panel build
+
+on:
+  push:
+    branches: [claude-panel]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.repository != 'chrisle/rbxport'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: claude-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Build the app and set up the tools
+        shell: powershell
+        run: .\claude\build.ps1
+      - name: Check the interface
+        run: |
+          npx -y pnpm@10.17.1 lint
+          npx -y pnpm@10.17.1 vitest run src/views/claude src/views/browser/RightRail.test.tsx
+      - name: Check the MCP server
+        run: claude-build\claude-tools\.venv\Scripts\python.exe claude\smoke.py claude-build\claude-tools\server.py
+      - name: Test the bridge
+        run: cargo test --release -p rbx-bridge
+        env:
+          RBXPORT_TEST: "1"

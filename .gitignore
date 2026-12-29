@@ -60,3 +60,8 @@ playwright-report/
 __pycache__/
 
 desktop-test-results/
+
+# Claude panel
+claude-build/
+claude/.venv/
+claude/.downbeat/

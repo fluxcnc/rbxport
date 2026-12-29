@@ -142,6 +142,7 @@ const DeviceImportCopyDialog = lazy(() => import("@/components/DeviceImportCopyD
 const AnalysisDialog = lazy(() => import("@/views/analysis/AnalysisDialog").then(m => ({ default: m.AnalysisDialog })));
 const NewLibraryDialog = lazy(() => import("@/views/library/NewLibraryDialog").then(m => ({ default: m.NewLibraryDialog })));
 const DevicePanel = lazy(() => import("@/views/devices/DevicePanel").then(m => ({ default: m.DevicePanel })));
+const ClaudePanel = lazy(() => import("@/views/claude/ClaudePanel").then(m => ({ default: m.ClaudePanel })));
 const InfoPanel = lazy(() => import("@/views/info/InfoPanel").then(m => ({ default: m.InfoPanel })));
 const ReportBug = lazy(() => import("@/views/report/ReportBug").then(m => ({ default: m.ReportBug })));
 const LogView = lazy(() => import("@/views/log/LogView").then(m => ({ default: m.LogView })));
@@ -253,6 +254,9 @@ function AppBody() {
   // The My Tag window takes the information window's place: opening one
   // closes the other, as rekordbox's icon column does [OBS 7.2.14, #539].
   const [myTagOpen, setMyTagOpen] = useState(restored.myTagOpen);
+  // Claude takes the Information panel's place; whichever opens last wins.
+  const [claudeWanted, setClaudeOpen] = useState(false);
+  const claudeOpen = claudeWanted && !infoOpen && !myTagOpen;
   // Closed unless it was open at exit; browseSetting.xml records
   // `SubBrowse open="0"` for a first run.
   const [subOpen, setSubOpen] = useState(restored.subOpen);
@@ -1149,7 +1153,7 @@ function AppBody() {
   // What was dragged is what was asked for; what is drawn is what the window
   // allows, so a window that shrinks and grows again gives the width back.
   const subBeside = subOpen && !subBelow;
-  const treeShown = fitTree(treeWidth, bodyWidth, sidePanels(bodyWidth, subBeside, myTagOpen ? "myTag" : infoOpen ? "info" : null, infoWidth));
+  const treeShown = fitTree(treeWidth, bodyWidth, sidePanels(bodyWidth, subBeside, myTagOpen ? "myTag" : infoOpen || claudeOpen ? "info" : null, infoWidth));
   const infoBoundsNow = infoBounds(bodyWidth, treeShown, subBeside);
   const infoShown = infoWidth === null || bodyWidth <= 0 ? null : fitInfo(infoWidth, infoBoundsNow);
 
@@ -3927,7 +3931,7 @@ function AppBody() {
           ["--tree-w" as string]: `${treeShown}px`,
           ...(infoShown === null ? {} : { ["--info-w" as string]: `${infoShown}px` }),
         }}
-        data-info={infoOpen || myTagOpen ? "" : undefined}
+        data-info={infoOpen || myTagOpen || claudeOpen ? "" : undefined}
         data-mytag={myTagOpen ? "" : undefined}
         data-sub={subOpen ? "" : undefined}
         data-sub-below={subOpen && subBelow ? "" : undefined}
@@ -4157,6 +4161,11 @@ function AppBody() {
           /></Suspense>
           </InfoSlot>
         ) : null}
+        {claudeOpen ? (
+          <InfoSlot className={spanRows ? styles.belowSpan : undefined} width={infoShown} bounds={infoBoundsNow} onWidthChange={setInfoWidth}>
+            <Suspense fallback={null}><ClaudePanel selection={infoSelection} playlist={selectedNode?.name ?? null} /></Suspense>
+          </InfoSlot>
+        ) : null}
         {myTagOpen ? (
           <MyTagPanel
             className={spanRows ? styles.belowSpan : undefined}
@@ -4171,6 +4180,8 @@ function AppBody() {
           className={styles.rightRail}
           myTagOpen={myTagOpen}
           onToggleMyTag={() => { setMyTagOpen((open) => !open); setInfoOpen(false); }}
+          claudeOpen={claudeOpen}
+          onToggleClaude={() => { setClaudeOpen(!claudeOpen); setInfoOpen(false); setMyTagOpen(false); }}
           infoOpen={infoOpen}
           onToggleInfo={() => { setInfoOpen((open) => !open); setMyTagOpen(false); }}
           subOpen={subOpen}
